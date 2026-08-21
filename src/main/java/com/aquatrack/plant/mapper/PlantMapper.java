@@ -1,0 +1,29 @@
+package com.aquatrack.plant.mapper;
+
+import com.aquatrack.plant.dto.request.CreatePlantRequest;
+import com.aquatrack.plant.dto.response.*;
+import com.aquatrack.plant.entity.AvailabilityArea;
+import com.aquatrack.plant.entity.Plant;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring")
+public interface PlantMapper {
+
+    Plant toEntity(CreatePlantRequest request);
+
+    PlantResponse toResponse(Plant plant);
+
+    @Mapping(source = "availabilityAreas", target = "areas")
+    AdminPlantDetails toAdminPlantDetails(Plant plant);
+
+    @Mapping(source = "availabilityAreas", target = "areas")
+    MyPlantDetails toMyPlantDetails(Plant plant);
+
+    @Mapping(source = "availabilityAreas", target = "areas")
+    CatalogPlantDetails toCatalogPlantDetails(Plant plant);
+
+    @Mapping(source = "area.areaName", target = "areaName")
+    @Mapping(source = "area.city", target = "city")
+    PlantArea toPlantArea(AvailabilityArea availabilityArea);
+}
