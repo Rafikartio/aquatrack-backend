@@ -1,5 +1,6 @@
 package com.aquatrack.plant.service;
 
+import com.aquatrack.common.enums.AccountStatus;
 import com.aquatrack.plant.dto.response.CatalogPlantDetails;
 import com.aquatrack.plant.dto.response.CatalogPlantSummary;
 import com.aquatrack.common.dto.PageResponse;
@@ -36,7 +37,6 @@ public class CatalogService {
     public CatalogPlantDetails  getCatalogPlantDetails(Long id) {
         Plant plant = plantRepository.getCatalogPlantByIdWIthArea(id)
                 .orElseThrow(()-> new ResourceNotFoundException("Plant not found"));
-
         return plantMapper.toCatalogPlantDetails(plant);
     }
 }

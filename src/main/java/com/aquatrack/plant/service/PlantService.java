@@ -5,8 +5,7 @@ import com.aquatrack.area.entity.Area;
 import com.aquatrack.common.exception.StorageException;
 import com.aquatrack.common.storage.CloudinaryService;
 import com.aquatrack.common.storage.StoredFile;
-import com.aquatrack.plant.dto.request.CreatePlantRequest;
-import com.aquatrack.plant.dto.request.UpdatePlantStatusRequest;
+import com.aquatrack.plant.dto.request.*;
 import com.aquatrack.plant.dto.response.*;
 import com.aquatrack.plant.entity.AvailabilityArea;
 import com.aquatrack.plant.entity.Plant;
@@ -55,15 +54,13 @@ public class PlantService {
         plant.setPlantOwner(plantOwner);
 
         List<AvailabilityArea> availabilityAreas = new ArrayList<>();
-
-        for(Area area : areas) {
-            AvailabilityArea availabilityArea = AvailabilityArea.builder()
-                    .plant(plant)
-                    .area(area)
-                    .build();
-
+        areas.forEach(area -> {
+            AvailabilityArea availabilityArea = new AvailabilityArea();
+            availabilityArea.setArea(area);
+            availabilityArea.setPlant(plant);
             availabilityAreas.add(availabilityArea);
-        }
+        });
+
         plant.setAvailabilityAreas(availabilityAreas);
         plantRepository.save(plant);
         log.info("Plant Created successfully with name {}", plant.getPlantName());
@@ -147,6 +144,68 @@ public class PlantService {
         plantRepository.save(plant);
 
         log.info("Plant Image Deleted successfully with name {}", plant.getPlantName());
+    }
+
+    @Transactional
+    public PlantResponse updatePlant(Long id, UpdatePlantRequest request) {
+        Plant plant = plantRepository
+                .findByPlantOwnerIdAndId(currentUserProvider.getCurrentUserId(), id)
+                .orElseThrow(() -> new ResourceNotFoundException("Plant Not Found"));
+
+        plantMapper.updatePlantFromUpdatePlantRequest(request, plant);
+        plantRepository.save(plant);
+        log.info("Plant Updated successfully with name {}", plant.getPlantName());
+        return plantMapper.toResponse(plant);
+    }
+
+    @Transactional
+    public PlantResponse addAvailabilityAreas(Long id, AddPlantAvailabilityAreas request) {
+        Plant plant = plantRepository
+                .findByPlantOwnerIdAndId(currentUserProvider.getCurrentUserId(), id)
+                .orElseThrow(() -> new ResourceNotFoundException("Plant Not Found"));
+
+        List<Area> areas = areaRepository.findAllById(request.areaIdz());
+        if(areas.size() != request.areaIdz().size()) {
+            throw new ResourceNotFoundException("Area Not Found");
+        }
+
+        List<Long> existingAreaIdz = plant.getAvailabilityAreas()
+                .stream().map(aa-> aa.getArea().getId())
+                .toList();
+
+        for(Area area : areas) {
+            if(existingAreaIdz.contains(area.getId())) {
+                throw new ValidationException("Plant already serves in this area :"+area.getId());
+            }
+            AvailabilityArea availabilityArea = new  AvailabilityArea();
+            availabilityArea.setArea(area);
+            availabilityArea.setPlant(plant);
+            plant.getAvailabilityAreas().add(availabilityArea);
+        }
+        plantRepository.save(plant);
+        log.info("Plant areas Added Successfully with name {}", plant.getPlantName());
+
+        return plantMapper.toResponse(plant);
+    }
+
+    @Transactional
+    public PlantResponse removeAvailabilityArea(Long id, Long areaId) {
+        Plant plant = plantRepository
+                .findByPlantOwnerIdAndId(currentUserProvider.getCurrentUserId(), id)
+                .orElseThrow(() -> new ResourceNotFoundException("Plant Not Found"));
+
+        boolean removed = plant.getAvailabilityAreas()
+                .removeIf(aa-> aa.getArea().getId().equals(areaId));
+
+        if(!removed){
+            throw new ResourceNotFoundException("Area Not Found");
+        }
+        if(plant.getAvailabilityAreas().isEmpty()){
+            throw new ValidationException("Plant must have at least one area");
+        }
+        plantRepository.save(plant);
+        log.info("Plant Area Removed successfully with name {}", plant.getPlantName());
+        return plantMapper.toResponse(plant);
     }
 
     @Transactional

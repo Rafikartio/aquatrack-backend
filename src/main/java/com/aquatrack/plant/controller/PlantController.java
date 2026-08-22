@@ -2,7 +2,9 @@ package com.aquatrack.plant.controller;
 
 import com.aquatrack.common.dto.PageResponse;
 import com.aquatrack.common.enums.PlantStatus;
+import com.aquatrack.plant.dto.request.AddPlantAvailabilityAreas;
 import com.aquatrack.plant.dto.request.CreatePlantRequest;
+import com.aquatrack.plant.dto.request.UpdatePlantRequest;
 import com.aquatrack.plant.dto.request.UpdatePlantStatusRequest;
 import com.aquatrack.plant.dto.response.*;
 import com.aquatrack.plant.service.PlantService;
@@ -71,6 +73,36 @@ public class PlantController {
         log.info("Received Request to delete plant image");
         plantService.deletePlantImage(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('PLANT_OWNER')")
+    public  ResponseEntity<PlantResponse> updatePlant(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdatePlantRequest request) {
+
+        log.info("Received Request to update plant");
+        return ResponseEntity.ok(plantService.updatePlant(id, request));
+    }
+
+    @PatchMapping("/{id}/areas")
+    @PreAuthorize("hasRole('PLANT_OWNER')")
+    public  ResponseEntity<PlantResponse> addPlantAvailabilityAreas(
+            @PathVariable Long id,
+            @Valid @RequestBody AddPlantAvailabilityAreas request) {
+
+        log.info("Received Request to add plants areas");
+        return ResponseEntity.ok(plantService.addAvailabilityAreas(id, request));
+    }
+
+    @DeleteMapping("/{id}/areas/{areaId}")
+    @PreAuthorize("hasRole('PLANT_OWNER')")
+    public  ResponseEntity<PlantResponse> removePlantAvailabilityArea(
+            @PathVariable Long id,
+            @PathVariable Long areaId) {
+
+        log.info("Received Request to delete plants areas");
+        return ResponseEntity.ok(plantService.removeAvailabilityArea(id, areaId));
     }
 
 

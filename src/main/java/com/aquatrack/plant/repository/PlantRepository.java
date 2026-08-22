@@ -21,7 +21,7 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
         SELECT new com.aquatrack.plant.dto.response.AdminPlantSummary
         (p.id, p.plantName, p.imageUrl, p.plantOwner.id, p.plantOwner.username, p.plantStatus,
         p.pricePerCane, COUNT(aa.id), p.createdAt)
-        FROM Plant p JOIN p.availabilityAreas aa
+        FROM Plant p LEFT JOIN p.availabilityAreas aa
         WHERE (:plantStatus IS NULL OR LOWER(:plantStatus) = LOWER(p.plantStatus))
         GROUP BY p.id, p.plantName, p.plantOwner.id, p.plantOwner.username, p.plantStatus,
         p.pricePerCane, p.createdAt
@@ -31,8 +31,8 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
 
     @Query("""
     SELECT DISTINCT p FROM Plant p JOIN FETCH p.plantOwner o 
-    JOIN FETCH p.availabilityAreas aa
-    JOIN FETCH aa.area a
+    LEFT JOIN FETCH p.availabilityAreas aa
+    LEFT JOIN FETCH aa.area a
     WHERE p.id = :id
     """)
     Optional<Plant> getPlantByIdWithOwnerAndAreas(@Param("id") Long id);
@@ -63,7 +63,7 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
     WHERE (:plantName IS NULL OR LOWER(p.plantName) LIKE LOWER(CONCAT("%", :plantName, "%")))
     AND (:areaName IS NULL OR LOWER(a.areaName) LIKE LOWER(CONCAT("%", :areaName, "%")))
     AND (:city IS NULL OR LOWER(a.city) = LOWER(:city))
-    AND p.plantStatus = 'ACTIVE'
+    AND p.plantStatus = 'ACTIVE' AND p.plantOwner.accountStatus = 'ACTIVE'
     """)
     Page<CatalogPlantSummary> catalogPlantSummary(
             @Param("plantName") String plantName,
@@ -76,7 +76,8 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
     SELECT DISTINCT p FROM Plant p JOIN FETCH p.plantOwner o 
     JOIN FETCH p.availabilityAreas aa
     JOIN FETCH aa.area a
-    WHERE p.id = :id AND p.plantStatus = 'ACTIVE'
+    WHERE p.id = :id AND p.plantStatus = 'ACTIVE' 
+    AND p.plantOwner.accountStatus = 'ACTIVE'
     """)
     Optional<Plant> getCatalogPlantByIdWIthArea(@Param("id") Long id);
 }
