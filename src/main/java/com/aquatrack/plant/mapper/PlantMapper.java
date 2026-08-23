@@ -26,6 +26,7 @@ public interface PlantMapper {
     @Mapping(source = "availabilityAreas", target = "areas")
     CatalogPlantDetails toCatalogPlantDetails(Plant plant);
 
+    @Mapping(source = "area.id", target = "id")
     @Mapping(source = "area.areaName", target = "areaName")
     @Mapping(source = "area.city", target = "city")
     PlantArea toPlantArea(AvailabilityArea availabilityArea);
