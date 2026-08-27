@@ -26,6 +26,7 @@ public class Plant {
     @Column(nullable = false)
     private String plantName;
 
+    @Lob
     private String description;
 
     @OneToMany(mappedBy = "plant", fetch = FetchType.LAZY,
