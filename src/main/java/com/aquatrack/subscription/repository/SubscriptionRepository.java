@@ -34,7 +34,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
 
     @Query("""
-    SELECT new com.aquatrack.ordering.dto.response.AdminSubscriptionSummary(
+    SELECT new com.aquatrack.subscription.dto.response.AdminSubscriptionSummary(
         s.id, c.id, c.name, p.id, p.plantName, p.imageUrl, s.cansPerDay, p.pricePerCane,
         a.areaName, s.status, s.startDate
     )
