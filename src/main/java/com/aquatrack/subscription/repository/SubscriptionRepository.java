@@ -65,4 +65,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     GROUP BY s.plant.id
 """)
     List<PlantCountRow> countActiveSubscriptionsGroupedByPlant(@Param("ownerId") Long ownerId);
+
+    boolean existsByCustomer_IdAndPlant_Id(Long customerId, Long plantId);
 }

@@ -96,4 +96,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     GROUP BY o.plant.id
 """)
     List<PlantCountRow> countPendingOrdersGroupedByPlant(@Param("ownerId") Long ownerId);
+
+    boolean existsByCustomer_IdAndPlant_IdAndStatus(Long customerId, Long plantId, OrderStatus status);
 }
