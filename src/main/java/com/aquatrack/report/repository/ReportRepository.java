@@ -1,5 +1,6 @@
 package com.aquatrack.report.repository;
 
+import com.aquatrack.common.dto.PlantCountRow;
 import com.aquatrack.common.enums.ReportCategory;
 import com.aquatrack.common.enums.ReportStatus;
 import com.aquatrack.report.dto.response.ReportSummary;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
@@ -73,4 +75,18 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             @Param("category") ReportCategory category,
             @Param("status") ReportStatus status,
             Pageable pageable);
+
+    long countByStatus(ReportStatus status);
+
+    @Query("SELECT COUNT(r) FROM Report r " +
+            "WHERE r.plant.plantOwner.id = :ownerId AND r.category = 'PLANT_COMPLAINT' AND r.status = 'OPEN'")
+    long countOpenComplaintsForOwner(@Param("ownerId") Long ownerId);
+
+    @Query("""
+    SELECT new com.aquatrack.common.dto.PlantCountRow(r.plant.id, COUNT(r))
+    FROM Report r
+    WHERE r.plant.plantOwner.id = :ownerId AND r.category = 'PLANT_COMPLAINT' AND r.status = 'OPEN'
+    GROUP BY r.plant.id
+""")
+    List<PlantCountRow> countOpenComplaintsGroupedByPlant(@Param("ownerId") Long ownerId);
 }

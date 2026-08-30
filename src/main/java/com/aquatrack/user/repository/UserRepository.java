@@ -1,5 +1,6 @@
 package com.aquatrack.user.repository;
 
+import com.aquatrack.common.enums.UserRole;
 import com.aquatrack.user.entity.User;
 import com.aquatrack.auth.dto.response.UserAuthResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,5 +27,7 @@ public interface UserRepository extends JpaRepository<User, Long>,
         FROM User u WHERE u.id = :id
         """)
     Optional<UserAuthResponse> getAuthUserById(Long id);
+
+    long countByRole(UserRole role);
 
 }

@@ -1,5 +1,6 @@
 package com.aquatrack.order.repository;
 
+import com.aquatrack.common.dto.PlantCountRow;
 import com.aquatrack.common.enums.OrderStatus;
 import com.aquatrack.common.enums.PaymentStatus;
 import com.aquatrack.order.dto.response.AdminOrderSummary;
@@ -12,6 +13,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -75,4 +77,23 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("status") OrderStatus status,
             @Param("paymentStatus") PaymentStatus paymentStatus,
             Pageable pageable);
+
+    long countByStatus(OrderStatus status);
+
+    long countByStatusAndPlant_PlantOwner_Id(OrderStatus status, Long ownerId);
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.status = 'DELIVERED'")
+    double totalOrderRevenueAllTime();
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o " +
+            "WHERE o.plant.plantOwner.id = :ownerId AND o.status = 'DELIVERED'")
+    double totalOrderRevenueForOwner(@Param("ownerId") Long ownerId);
+
+    @Query("""
+    SELECT new com.aquatrack.common.dto.PlantCountRow(o.plant.id, COUNT(o))
+    FROM Order o
+    WHERE o.plant.plantOwner.id = :ownerId AND o.status = 'PENDING'
+    GROUP BY o.plant.id
+""")
+    List<PlantCountRow> countPendingOrdersGroupedByPlant(@Param("ownerId") Long ownerId);
 }

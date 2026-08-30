@@ -83,4 +83,26 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
             Pageable pageable);
 
     Optional<Invoice> findByIdAndSubscription_Plant_PlantOwner_Id(Long id, Long ownerId);
+
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i")
+    double totalInvoicedAmountAllTime();
+
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i WHERE i.status = 'PAID'")
+    double totalCollectedAllTime();
+
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i WHERE i.status = 'UNPAID'")
+    double totalOutstandingAllTime();
+
+    long countByStatus(InvoiceStatus status);
+
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i WHERE i.subscription.plant.plantOwner.id = :ownerId")
+    double totalInvoicedAmountForOwner(@Param("ownerId") Long ownerId);
+
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i " +
+            "WHERE i.subscription.plant.plantOwner.id = :ownerId AND i.status = 'UNPAID'")
+    double totalOutstandingForOwner(@Param("ownerId") Long ownerId);
+
+    @Query("SELECT COUNT(i) FROM Invoice i " +
+            "WHERE i.subscription.plant.plantOwner.id = :ownerId AND i.status = 'UNPAID'")
+    long countUnpaidForOwner(@Param("ownerId") Long ownerId);
 }

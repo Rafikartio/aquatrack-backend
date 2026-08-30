@@ -3,6 +3,7 @@ package com.aquatrack.plant.repository;
 import com.aquatrack.plant.dto.response.AdminPlantSummary;
 import com.aquatrack.plant.dto.response.CatalogPlantSummary;
 import com.aquatrack.plant.dto.response.MyPlantSummary;
+import com.aquatrack.plant.dto.response.PlantIdentity;
 import com.aquatrack.plant.entity.Plant;
 import com.aquatrack.common.enums.PlantStatus;
 import org.springframework.data.domain.Page;
@@ -11,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface PlantRepository extends JpaRepository<Plant, Long> {
@@ -80,4 +82,10 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
     AND p.plantOwner.accountStatus = 'ACTIVE'
     """)
     Optional<Plant> getCatalogPlantByIdWIthArea(@Param("id") Long id);
+
+    long countByPlantStatus(PlantStatus status);
+
+    @Query("SELECT new com.aquatrack.plant.dto.response.PlantIdentity(p.id, p.plantName, p.plantStatus) " +
+            "FROM Plant p WHERE p.plantOwner.id = :ownerId")
+    List<PlantIdentity> findPlantIdentitiesByOwnerId(@Param("ownerId") Long ownerId);
 }
