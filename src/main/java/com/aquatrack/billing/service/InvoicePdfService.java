@@ -82,7 +82,6 @@ public class InvoicePdfService {
     private void addInvoiceTitleAndMeta(Document document, InvoiceDetails invoice, float contentWidth) {
         document.add(new Paragraph("INVOICE").setFontSize(28).setBold().setFontColor(INK_COLOR).setMarginBottom(14));
 
-        // Invoice number / status row — equal columns, top-aligned
         Table metaTable = new Table(new float[]{1, 1}).useAllAvailableWidth();
         metaTable.setWidth(contentWidth);
 
@@ -91,7 +90,6 @@ public class InvoicePdfService {
         metaTable.addCell(labelValueCell("STATUS", invoice.status().toString(), paid ? GREEN : RED, TextAlignment.RIGHT));
         document.add(metaTable);
 
-        // Three equal date columns — same treatment, no lopsided widths
         Table dateTable = new Table(new float[]{1, 1, 1}).useAllAvailableWidth();
         dateTable.setWidth(contentWidth);
         dateTable.setMarginTop(14);
@@ -100,10 +98,6 @@ public class InvoicePdfService {
         if (invoice.paidAt() != null) {
             addDateCell(dateTable, "PAYMENT DATE", invoice.paidAt().format(TIME_FORMAT));
         } else {
-            // Due date is relative to when the invoice was issued, not the
-            // billing period — a back-billed period (e.g. July invoiced in
-            // August) would otherwise produce a due date before the issue
-            // date, which makes no sense.
             addDateCell(dateTable, "DUE DATE", invoice.issuedAt().toLocalDate().plusDays(7).format(DATE_FORMAT));
         }
         addDateCell(dateTable, "BILLING PERIOD",
@@ -140,7 +134,7 @@ public class InvoicePdfService {
         wrapper.setWidth(contentWidth);
         wrapper.setBorder(new SolidBorder(BORDER_GRAY, 1f));
 
-        // BILL TO — tinted panel
+
         Cell billToCell = new Cell()
                 .add(new Paragraph("BILL TO").setFontSize(9).setBold().setFontColor(PRIMARY_COLOR).setMarginBottom(6))
                 .add(new Paragraph(invoice.customerName()).setFontSize(12).setBold().setMarginBottom(2))
@@ -153,7 +147,6 @@ public class InvoicePdfService {
                 .setVerticalAlignment(VerticalAlignment.TOP);
         wrapper.addCell(billToCell);
 
-        // Plant / price / subscription — same padding & top alignment as billTo
         Cell detailsCell = new Cell()
                 .setBorder(Border.NO_BORDER)
                 .setPadding(14)
@@ -285,10 +278,6 @@ public class InvoicePdfService {
                 .setVerticalAlignment(VerticalAlignment.TOP));
 
         document.add(footerTable);
-
-        document.add(new Paragraph("Electronically generated invoice · " + invoice.invoiceNumber() + " · No signature required")
-                .setFontSize(7).setFontColor(TEXT_GRAY)
-                .setTextAlignment(TextAlignment.CENTER).setMarginTop(18));
     }
 
 }

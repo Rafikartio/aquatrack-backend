@@ -1,5 +1,6 @@
 package com.aquatrack.plant.controller;
 
+import com.aquatrack.order.service.OrderService;
 import com.aquatrack.plant.dto.response.CatalogPlantDetails;
 import com.aquatrack.plant.dto.response.CatalogPlantSummary;
 import com.aquatrack.common.dto.PageResponse;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 public class CatalogController {
 
     private final CatalogService catalogService;
+    private final OrderService orderService;
 
     @GetMapping("/plants")
     public ResponseEntity<PageResponse<CatalogPlantSummary>> catalogPlantSummary(
@@ -36,6 +38,10 @@ public class CatalogController {
             @PathVariable Long id) {
 
         log.info("Catalog Plant Details Request");
+        CatalogPlantDetails plantDetails = catalogService.getCatalogPlantDetails(id);
+        CatalogPlantDetails response = new CatalogPlantDetails(plantDetails.id(),
+                plantDetails.plantName(), plantDetails.description(), plantDetails.description(),
+                plantDetails.pricePerCane(), plantDetails.areas());
         return ResponseEntity.ok(catalogService.getCatalogPlantDetails(id));
     }
 }
